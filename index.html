@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaia 2026 — Planning Hub | Swansea Minster</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+:root{
+  --em:#059669;--em-l:#d1fae5;--em-d:#065f46;--or:#f97316;
+  --bg:#fff;--bg2:#f9f8f6;--bg3:#f1efe8;
+  --text:#1a1917;--text2:#5f5e5a;--text3:#888780;
+  --bdr:rgba(0,0,0,0.12);--bdr2:rgba(0,0,0,0.22);
+  --i-bg:#e6f1fb;--i-t:#0c447c;--w-bg:#faeeda;--w-t:#633806;
+  --s-bg:#eaf3de;--s-t:#27500a;--d-bg:#fcebeb;--d-t:#791f1f;
+  --pu-bg:#ede9fe;--pu-t:#4c1d95;--r:8px;--rl:12px;
+  --c-ov:#059669;--c-ov-l:#d1fae5;--c-ov-d:#065f46;
+  --c-pr:#185FA5;--c-pr-l:#e6f1fb;--c-pr-d:#0c447c;
+  --c-sh:#854F0B;--c-sh-l:#faeeda;--c-sh-d:#633806;
+  --c-tm:#534AB7;--c-tm-l:#ede9fe;--c-tm-d:#3C3489;
+  --c-dn:#0F6E56;--c-dn-l:#e1f5ee;--c-dn-d:#085041;
+  --c-mc:#993C1D;--c-mc-l:#faece7;--c-mc-d:#712B13;
+  --c-lg:#4c1d95;--c-lg-l:#ede9fe;--c-lg-d:#3C3489;
+}
+@media(prefers-color-scheme:dark){:root{
+  --em:#34d399;--em-l:#064e3b;--em-d:#6ee7b7;--or:#fb923c;
+  --bg:#1c1c1a;--bg2:#242422;--bg3:#2c2c2a;
+  --text:#e8e6de;--text2:#9c9a92;--text3:#6b6965;
+  --bdr:rgba(255,255,255,0.1);--bdr2:rgba(255,255,255,0.2);
+  --i-bg:#0c2d4a;--i-t:#93c5fd;--w-bg:#3a2210;--w-t:#fcd34d;
+  --s-bg:#0a2d12;--s-t:#86efac;--d-bg:#2d0a0a;--d-t:#fca5a5;
+  --pu-bg:#2e1065;--pu-t:#c4b5fd;
+  --c-ov:#34d399;--c-ov-l:#064e3b;--c-ov-d:#6ee7b7;
+  --c-pr:#93c5fd;--c-pr-l:#0c2d4a;--c-pr-d:#b5d4f4;
+  --c-sh:#fcd34d;--c-sh-l:#3a2210;--c-sh-d:#faeeda;
+  --c-tm:#c4b5fd;--c-tm-l:#2e1065;--c-tm-d:#ede9fe;
+  --c-dn:#9FE1CB;--c-dn-l:#064e3b;--c-dn-d:#6ee7b7;
+  --c-mc:#F5C4B3;--c-mc-l:#4A1B0C;--c-mc-d:#F0997B;
+  --c-lg:#c4b5fd;--c-lg-l:#2e1065;--c-lg-d:#ede9fe;
+}}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--text);background:var(--bg);}
+#wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px;}
+.hdr{border-bottom:0.5px solid var(--bdr);padding-bottom:12px;}
+.hdr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+.hdr h1{font-size:20px;font-weight:700;color:var(--em);letter-spacing:-.4px;}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;background:var(--w-bg);color:var(--w-t);font-weight:700;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-bar{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.user-pill{font-size:11px;padding:2px 8px;border-radius:12px;background:var(--em-l);color:var(--em-d);font-weight:600;cursor:pointer;border:none;font-family:inherit;}
+.tabs{display:flex;border-bottom:0.5px solid var(--bdr);margin:16px 0;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:9px 13px;font-size:13px;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:3px solid transparent;white-space:nowrap;font-family:inherit;transition:color .15s,border-color .15s;}
+.tab:hover:not(.on){color:var(--text);}
+.tab[data-p="overview"].on{color:var(--c-ov);border-bottom-color:var(--c-ov);font-weight:700;}
+.tab[data-p="programme"].on{color:var(--c-pr);border-bottom-color:var(--c-pr);font-weight:700;}
+.tab[data-p="shifts"].on{color:var(--c-sh);border-bottom-color:var(--c-sh);font-weight:700;}
+.tab[data-p="team"].on{color:var(--c-tm);border-bottom-color:var(--c-tm);font-weight:700;}
+.tab[data-p="donations"].on{color:var(--c-dn);border-bottom-color:var(--c-dn);font-weight:700;}
+.tab[data-p="merch"].on{color:var(--c-mc);border-bottom-color:var(--c-mc);font-weight:700;}
+.tab[data-p="actlog"].on{color:var(--c-lg);border-bottom-color:var(--c-lg);font-weight:700;}
+.panel{display:none;}.panel.on{display:block;}
+.card{background:var(--bg2);border:0.5px solid var(--bdr);border-radius:var(--rl);padding:14px;margin-bottom:12px;}
+.card h3{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:620px){.g3,.g4{grid-template-columns:1fr 1fr;}.g2{grid-template-columns:1fr;}}
+.stat{background:var(--bg2);border:0.5px solid var(--bdr);border-radius:var(--r);padding:12px;}
+.stat label{font-size:11px;color:var(--text2);display:block;margin-bottom:3px;}
+.stat span{font-size:21px;font-weight:700;}
+.stat small{font-size:11px;color:var(--text2);margin-left:3px;}
+.sec{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin:16px 0 8px;padding:5px 8px;border-radius:4px;}
+.sec-ov{background:var(--c-ov-l);color:var(--c-ov-d);}
+.sec-dn{background:var(--c-dn-l);color:var(--c-dn-d);}
+.sec-mc{background:var(--c-mc-l);color:var(--c-mc-d);}
+.sec-sh{background:var(--c-sh-l);color:var(--c-sh-d);}
+.sec-tm{background:var(--c-tm-l);color:var(--c-tm-d);}
+.sec-lg{background:var(--c-lg-l);color:var(--c-lg-d);}
+.progress-bar{height:6px;background:var(--bdr);border-radius:3px;overflow:hidden;margin-top:5px;}
+.progress-fill{height:100%;background:var(--c-ov);border-radius:3px;transition:width .4s;}
+.cal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+@media(max-width:700px){.cal-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:460px){.cal-grid{grid-template-columns:repeat(2,1fr);}}
+.cal-cell{background:var(--bg2);border:0.5px solid var(--bdr);border-top:3px solid var(--c-pr);border-radius:8px;padding:8px;min-height:120px;cursor:pointer;transition:border-color .15s;}
+.cal-cell:hover{border-color:var(--c-pr);}
+.cal-cell.we{border-top-color:var(--or);border-left:2px solid var(--or);}
+.cal-day{font-size:11px;font-weight:700;color:var(--c-pr-d);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;}
+.we-tag{font-size:9px;background:var(--w-bg);color:var(--w-t);padding:1px 4px;border-radius:3px;font-weight:700;}
+.ev{font-size:10px;padding:2px 5px;border-radius:3px;margin-bottom:2px;position:relative;line-height:1.3;word-break:break-word;padding-right:14px;}
+.ev-del{display:none;position:absolute;right:2px;top:1px;color:var(--d-t);font-size:10px;cursor:pointer;background:none;border:none;padding:0;line-height:1;}
+.ev:hover .ev-del{display:block;}
+.ev-m{background:var(--i-bg);color:var(--i-t);}
+.ev-a{background:var(--s-bg);color:var(--s-t);}
+.ev-e{background:var(--w-bg);color:var(--w-t);}
+.ev-f{background:var(--d-bg);color:var(--d-t);}
+.add-ev{font-size:10px;color:var(--c-pr);cursor:pointer;margin-top:3px;opacity:.7;}
+.add-ev:hover{opacity:1;}
+.who-added{font-size:9px;opacity:.7;font-style:italic;}
+.sh-cell{border-radius:3px;padding:2px;text-align:center;cursor:pointer;font-size:9px;min-height:26px;display:flex;align-items:center;justify-content:center;flex-direction:column;border:0.5px solid var(--bdr);transition:background .15s;}
+.sh-cell.filled{background:var(--s-bg);color:var(--s-t);border-color:transparent;font-weight:700;}
+.sh-cell.we-cell{background:var(--c-sh-l);color:var(--c-sh-d);}
+.filler{font-size:8px;}
+.person-card{background:var(--bg2);border:0.5px solid var(--bdr);border-radius:var(--rl);padding:16px;margin-bottom:14px;}
+.phdr{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.av-em{background:#d1fae5;color:#065f46;}.av-or{background:#ffedd5;color:#9a3412;}.av-bl{background:#dbeafe;color:#1e40af;}.av-pu{background:#ede9fe;color:#4c1d95;}.av-pi{background:#fce7f3;color:#831843;}.av-gr{background:#e0f2fe;color:#0c4a6e;}.av-sl{background:#e2e8f0;color:#334155;}.av-rp{background:#fef3c7;color:#92400e;}.av-tl{background:#cffafe;color:#164e63;}
+@media(prefers-color-scheme:dark){.av-em{background:#064e3b;color:#6ee7b7;}.av-or{background:#7c2d12;color:#fdba74;}.av-bl{background:#1e3a8a;color:#93c5fd;}.av-pu{background:#2e1065;color:#c4b5fd;}.av-pi{background:#500724;color:#fbcfe8;}.av-gr{background:#0c2a3e;color:#7dd3fc;}.av-sl{background:#1e293b;color:#94a3b8;}.av-rp{background:#451a03;color:#fcd34d;}.av-tl{background:#083344;color:#67e8f9;}}
+.pinfo h4{font-size:14px;font-weight:700;}.pinfo p{font-size:11px;color:var(--text2);}
+.brief{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6;padding:10px;background:var(--bg);border-radius:6px;border-left:3px solid var(--bdr2);}
+.task-list{list-style:none;}
+.ti{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--bdr);font-size:12px;}
+.ti:last-child{border:none;}
+.tcb{width:15px;height:15px;border-radius:3px;border:0.5px solid var(--bdr2);flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.tcb.done{background:var(--em);border-color:var(--em);}
+.tt{flex:1;line-height:1.4;}.tt.done{text-decoration:line-through;color:var(--text3);}
+.ttag{font-size:9px;padding:2px 6px;border-radius:10px;font-weight:700;flex-shrink:0;}
+.tag-plan{background:var(--i-bg);color:var(--i-t);}.tag-book{background:var(--w-bg);color:var(--w-t);}.tag-urgent{background:var(--d-bg);color:var(--d-t);}
+.task-who{font-size:9px;color:var(--text3);margin-top:2px;font-style:italic;}
+.task-section-label{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:4px 6px;border-radius:3px;margin:8px 0 2px;display:inline-block;}
+.don-session{background:var(--bg2);border:0.5px solid var(--bdr);border-left:3px solid var(--c-dn);border-radius:var(--rl);padding:14px;margin-bottom:10px;}
+.don-session-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.don-session-title{font-size:13px;font-weight:700;color:var(--c-dn-d);}
+.don-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.don-volunteers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;}
+.vol-slot{background:var(--bg);border:0.5px solid var(--bdr);border-radius:var(--r);padding:8px 10px;font-size:11px;cursor:pointer;transition:border-color .15s;}
+.vol-slot:hover{border-color:var(--c-dn);}.vol-slot.claimed{background:var(--c-dn-l);border-color:var(--c-dn);}
+.vs-role{font-weight:700;font-size:11px;margin-bottom:2px;}.vs-name{color:var(--text2);font-size:10px;}
+.vol-slot.claimed .vs-name{color:var(--c-dn-d);font-weight:600;}
+.don-log-row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--bdr);font-size:12px;}
+.don-log-row:last-child{border:none;}
+.don-amount{font-weight:700;color:var(--c-dn-d);min-width:60px;}
+.don-type{font-size:10px;padding:2px 6px;border-radius:8px;font-weight:700;}
+.type-cash{background:var(--s-bg);color:var(--s-t);}.type-card{background:var(--i-bg);color:var(--i-t);}.type-gift{background:var(--pu-bg);color:var(--pu-t);}.type-online{background:var(--w-bg);color:var(--w-t);}
+.mt{width:100%;border-collapse:collapse;font-size:12px;}
+.mt th{text-align:left;padding:7px 8px;font-size:11px;font-weight:700;background:var(--c-mc-l);color:var(--c-mc-d);border-bottom:0.5px solid var(--bdr2);white-space:nowrap;}
+.mt td{padding:7px 8px;border-bottom:0.5px solid var(--bdr);}
+.mt tr:last-child td{border:none;}
+.mt tr:hover td{background:var(--bg3);}
+.mt tr.new-item td{background:var(--s-bg);}
+.profit{color:var(--s-t);font-weight:700;}
+.add-btn{font-size:12px;color:var(--c-mc);cursor:pointer;padding:8px 0;background:none;border:none;font-family:inherit;font-weight:700;}
+.al-row{display:flex;gap:0;align-items:stretch;padding:0;border-bottom:0.5px solid var(--bdr);transition:background .1s;}
+.al-row:last-child{border:none;}
+.al-row:hover{background:var(--bg3);}
+.al-icon{width:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.al-body{flex:1;padding:8px 8px 8px 0;}
+.al-action{font-weight:600;color:var(--text);line-height:1.4;font-size:12px;}
+.al-meta{font-size:11px;color:var(--text3);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.al-who{font-weight:600;color:var(--c-tm-d);}
+.al-section{font-size:9px;padding:1px 6px;border-radius:8px;font-weight:700;}
+.al-filter-btn{font-size:11px;padding:4px 10px;border-radius:12px;cursor:pointer;border:0.5px solid var(--bdr2);background:none;color:var(--text2);font-family:inherit;}
+.al-filter-btn.act{font-weight:700;background:var(--c-lg-l);color:var(--c-lg-d);border-color:var(--c-lg);}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:900;padding:16px;}
+.modal{background:var(--bg);border:0.5px solid var(--bdr2);border-radius:var(--rl);padding:22px;width:360px;max-width:100%;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:14px;}
+.modal label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;margin-top:10px;}
+.modal input,.modal select,.modal textarea{width:100%;padding:8px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--c-pr);}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+.btn{padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;border:0.5px solid var(--bdr2);background:none;color:var(--text);font-family:inherit;}
+.btn:hover{background:var(--bg3);}
+.btn-em{background:var(--em);color:#fff;border:none;font-weight:700;}
+.btn-pr{background:var(--c-pr);color:#fff;border:none;font-weight:700;}
+.toast{position:fixed;bottom:20px;right:20px;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;color:#fff;background:var(--em);}
+.toast.show{opacity:1;}
+.nm-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}
+.nm{background:var(--bg);border-radius:var(--rl);padding:28px;width:340px;max-width:100%;text-align:center;}
+.nm h2{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--em);}
+.nm p{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.5;}
+.nm input{width:100%;padding:10px 12px;border:0.5px solid var(--bdr2);border-radius:8px;font-size:14px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;margin-bottom:12px;}
+.nm input:focus{border-color:var(--em);}
+.spinner{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--text2);font-size:13px;gap:10px;}
+.spin{width:20px;height:20px;border:2px solid var(--bdr);border-top-color:var(--em);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="hdr">
+    <div class="hdr-row">
+      <h1>Gaia 2026 &mdash; Planning Hub</h1>
+      <span class="badge">Oct 12&ndash;31</span>
+      <span class="live-dot"></span>
+    </div>
+    <div class="sync-bar">
+      <span>Swansea Minster &middot; 20 nights &middot; 9am&ndash;10pm daily</span>&middot;
+      <span>Signed in as: <button class="user-pill" id="user-pill" onclick="changeName()">...</button></span>&middot;
+      <span id="sync-status">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="overview">Overview</button>
+    <button class="tab" data-p="programme">Programme</button>
+    <button class="tab" data-p="shifts">Shift Rota</button>
+    <button class="tab" data-p="team">Team Briefs</button>
+    <button class="tab" data-p="donations">Donations</button>
+    <button class="tab" data-p="merch">Merchandise</button>
+    <button class="tab" data-p="actlog">Activity Log</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="p-overview" class="panel on">
+    <div style="background:var(--c-ov-l);border:0.5px solid var(--c-ov);border-left:3px solid var(--c-ov);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--c-ov-d);margin-bottom:12px;line-height:1.5;">
+      <strong>&#163;5,000 confirmed</strong> from the Swansea &amp; Brecon Diocese Mission Fund &middot; Remaining gap: <strong>&#163;13,462</strong> &middot; Further grant applications ongoing
+    </div>
+    <div class="g3" style="margin-bottom:12px;">
+      <div class="stat" style="border-top:3px solid var(--c-ov);"><label>Exhibition nights</label><span style="color:var(--c-ov)">20</span><small>days</small></div>
+      <div class="stat" style="border-top:3px solid var(--c-ov);"><label>Daily hours open</label><span style="color:var(--c-ov)">13</span><small>hrs/day</small></div>
+      <div class="stat" style="border-top:3px solid var(--c-ov);"><label>Total project cost</label><span style="color:var(--c-ov)">&#163;18,462</span></div>
+    </div>
+    <div class="g2" style="margin-bottom:16px;">
+      <div class="stat" style="border-top:3px solid var(--c-ov);background:var(--c-ov-l);"><label style="color:var(--c-ov-d)">Confirmed funding</label><span style="color:var(--c-ov-d)">&#163;5,000</span><small style="color:var(--c-ov-d)">Mission Fund</small></div>
+      <div class="stat" style="border-top:3px solid var(--d-t);background:var(--d-bg);"><label style="color:var(--d-t)">Funding gap</label><span style="color:var(--d-t)">&#163;13,462</span><small style="color:var(--d-t)">to raise</small></div>
+    </div>
+    <div class="sec sec-ov">Key milestones</div><div id="milestones"></div>
+    <div class="sec sec-ov">Team task progress</div><div id="prog-status"></div>
+    <div class="sec sec-ov">Financial targets &mdash; projected income required</div><div id="fin-targets"></div>
+  </div>
+
+  <!-- PROGRAMME -->
+  <div id="p-programme" class="panel">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:8px 10px;background:var(--c-pr-l);border-radius:6px;font-size:11px;color:var(--c-pr-d);">
+      <strong>Click any day to add an event</strong>&nbsp;&middot;&nbsp;
+      <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:var(--i-bg);border:1px solid var(--i-t);display:inline-block;"></span>Morning</span>
+      <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:var(--s-bg);border:1px solid var(--s-t);display:inline-block;"></span>Afternoon</span>
+      <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:var(--w-bg);border:1px solid var(--w-t);display:inline-block;"></span>Evening</span>
+      <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:var(--d-bg);border:1px solid var(--d-t);display:inline-block;"></span>Faith &amp; Mission</span>
+    </div>
+    <div class="spinner" id="cal-loading"><div class="spin"></div>Loading calendar...</div>
+    <div class="cal-grid" id="cal-grid" style="display:none;"></div>
+  </div>
+
+  <!-- SHIFTS -->
+  <div id="p-shifts" class="panel">
+    <div class="card" style="border-top:3px solid var(--c-sh);">
+      <h3 style="color:var(--c-sh-d)"><span class="dot" style="background:var(--c-sh)"></span>Daily shift structure</h3>
+      <div class="g3">
+        <div style="padding:10px;background:var(--bg);border-radius:6px;border:0.5px solid var(--bdr);border-top:2px solid var(--em);"><div style="font-size:12px;font-weight:700;margin-bottom:3px;">Opening shift</div><div style="font-size:12px;color:var(--em);font-weight:700;">9:00am &ndash; 1:00pm</div><div style="font-size:11px;color:var(--text2);margin-top:3px;">2 volunteers + shift lead</div></div>
+        <div style="padding:10px;background:var(--bg);border-radius:6px;border:0.5px solid var(--bdr);border-top:2px solid var(--c-pr);"><div style="font-size:12px;font-weight:700;margin-bottom:3px;">Afternoon shift</div><div style="font-size:12px;color:var(--c-pr);font-weight:700;">1:00pm &ndash; 5:00pm</div><div style="font-size:11px;color:var(--text2);margin-top:3px;">2 volunteers + shift lead</div></div>
+        <div style="padding:10px;background:var(--bg);border-radius:6px;border:0.5px solid var(--bdr);border-top:2px solid var(--or);"><div style="font-size:12px;font-weight:700;margin-bottom:3px;">Evening shift</div><div style="font-size:12px;color:var(--or);font-weight:700;">5:00pm &ndash; 10:00pm</div><div style="font-size:11px;color:var(--text2);margin-top:3px;">2 volunteers + closer</div></div>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--c-sh);">
+      <h3 style="color:var(--c-sh-d)"><span class="dot" style="background:var(--c-sh)"></span>Rota tracker &mdash; click a cell to claim your shift</h3>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:var(--text2);">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-bg);border:1px solid var(--s-t);display:inline-block;"></span>Covered</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--c-sh-l);border:1px solid var(--c-sh);display:inline-block;"></span>Weekend/priority</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;border:0.5px solid var(--bdr2);display:inline-block;"></span>Unfilled</span>
+      </div>
+      <div style="overflow-x:auto;"><div id="shift-rota"></div></div>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <div id="p-team" class="panel">
+    <div style="padding:8px 10px;background:var(--c-tm-l);border-radius:6px;font-size:12px;color:var(--c-tm-d);margin-bottom:14px;">Pre-loaded briefs for each team member. Tick tasks as completed &mdash; your name, date and time are recorded in the Activity Log and synced to everyone in real time.</div>
+    <div id="team-cards"></div>
+  </div>
+
+  <!-- DONATIONS -->
+  <div id="p-donations" class="panel">
+    <div style="background:var(--c-dn-l);border:0.5px solid var(--c-dn);border-left:3px solid var(--c-dn);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--c-dn-d);margin-bottom:12px;line-height:1.5;"><strong>Free admission &mdash; donations essential.</strong> With &#163;13,462 still to raise, visitor donations are critical. All entries sync live across the whole team.</div>
+    <div class="g4" style="margin-bottom:14px;">
+      <div class="stat" style="border-top:3px solid var(--c-dn);"><label>Donation target</label><span style="color:var(--c-dn-d)">&#163;4,000</span></div>
+      <div class="stat" style="border-top:3px solid var(--c-dn);"><label>Avg needed</label><span style="color:var(--c-dn-d)">&#163;2.00</span><small>/visitor</small></div>
+      <div class="stat" style="border-top:3px solid var(--c-dn);"><label>Total logged</label><span id="don-total" style="color:var(--c-dn-d)">&#163;0</span></div>
+      <div class="stat" style="border-top:3px solid var(--c-dn);"><label>Log entries</label><span id="don-count" style="color:var(--c-dn-d)">0</span></div>
+    </div>
+    <div class="sec sec-dn">Giving channels</div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:0;border-top:2px solid var(--s-t);"><h3><span class="dot" style="background:var(--s-t)"></span>Cash collection plates</h3><p style="font-size:12px;color:var(--text2);line-height:1.6;">Entrance and exit. Staffed at all times. Suggested: &#163;2&ndash;&#163;5 per visitor.</p><div style="margin-top:10px;font-size:11px;padding:6px 10px;background:var(--s-bg);color:var(--s-t);border-radius:6px;font-weight:600;">Action: Source and position 3&times; plates &mdash; Josh Howells</div></div>
+      <div class="card" style="margin-bottom:0;border-top:2px solid var(--i-t);"><h3><span class="dot" style="background:var(--i-t)"></span>Contactless giving point</h3><p style="font-size:12px;color:var(--text2);line-height:1.6;">SumUp terminal beneath the globe. Pre-set to &#163;2, &#163;5, &#163;10 and custom.</p><div style="margin-top:10px;font-size:11px;padding:6px 10px;background:var(--i-bg);color:var(--i-t);border-radius:6px;font-weight:600;">Action: Configure SumUp terminal &mdash; Helen Murray by 8 Oct</div></div>
+      <div class="card" style="margin-bottom:0;border-top:2px solid var(--pu-t);"><h3><span class="dot" style="background:var(--pu-t)"></span>Gift Aid envelopes</h3><p style="font-size:12px;color:var(--text2);line-height:1.6;">Envelopes for eligible UK taxpayers. Especially for evening events.</p><div style="margin-top:10px;font-size:11px;padding:6px 10px;background:var(--pu-bg);color:var(--pu-t);border-radius:6px;font-weight:600;">Action: Print and prepare envelopes &mdash; Emma Hooper / Finance</div></div>
+      <div class="card" style="margin-bottom:0;border-top:2px solid var(--w-t);"><h3><span class="dot" style="background:var(--w-t)"></span>Online giving QR code</h3><p style="font-size:12px;color:var(--text2);line-height:1.6;">QR code on posters, booklet and caf&eacute; counter.</p><div style="margin-top:10px;font-size:11px;padding:6px 10px;background:var(--w-bg);color:var(--w-t);border-radius:6px;font-weight:600;">Action: Generate QR code &mdash; Geraint Jones</div></div>
+    </div>
+    <div class="sec sec-dn">Volunteer donation roles &mdash; daily deployment</div>
+    <div style="background:var(--c-sh-l);border:0.5px solid var(--c-sh);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--c-sh-d);margin-bottom:12px;line-height:1.5;">Each session requires a <strong>Donation Lead</strong> and at least one <strong>Roving Ambassador</strong>.</div>
+    <div id="don-sessions"></div>
+    <div class="sec sec-dn">Donation log &mdash; record each session total</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end;">
+      <div><label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Date</label><select id="don-date" style="padding:7px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;"></select></div>
+      <div><label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Session</label><select id="don-sess" style="padding:7px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></div>
+      <div><label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Amount (&#163;)</label><input type="number" id="don-amount" min="0" step="0.01" placeholder="0.00" style="padding:7px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;width:110px;"></div>
+      <div><label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Type</label><select id="don-type" style="padding:7px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;"><option value="cash">Cash</option><option value="card">Contactless</option><option value="gift">Gift Aid</option><option value="online">Online/QR</option></select></div>
+      <div><label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Recorded by</label><input type="text" id="don-by" placeholder="Your name" style="padding:7px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;width:140px;"></div>
+      <button class="btn btn-em" style="align-self:flex-end;" onclick="logDonation()">Log donation</button>
+    </div>
+    <div id="don-log"><p style="font-size:12px;color:var(--text2);padding:12px 0;">No donations logged yet.</p></div>
+  </div>
+
+  <!-- MERCH -->
+  <div id="p-merch" class="panel">
+    <div class="card" style="border-top:3px solid var(--c-mc);">
+      <h3 style="color:var(--c-mc-d)"><span class="dot" style="background:var(--c-mc)"></span>Stock merchandise &mdash; revenue plan</h3>
+      <div class="g3" style="margin-bottom:12px;">
+        <div class="stat" style="border-top:2px solid var(--c-mc);"><label>Target revenue</label><span style="color:var(--c-mc-d)">&#163;3,200</span></div>
+        <div class="stat" style="border-top:2px solid var(--c-mc);"><label>Items in plan</label><span id="merch-count" style="color:var(--c-mc-d)">0</span></div>
+        <div class="stat" style="border-top:2px solid var(--c-mc);"><label>Projected gross</label><span id="merch-inc-stat" style="color:var(--c-mc-d)">&#163;0</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text2);">All merchandise to be ordered by <strong>1 October 2026</strong>. Emma Hooper to coordinate orders and supplier correspondence.</p>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="mt"><thead><tr><th>Item</th><th>Category</th><th>Unit cost</th><th>Sell price</th><th>Qty</th><th>Gross</th><th>Margin</th><th>Status</th></tr></thead><tbody id="merch-body"></tbody></table>
+    </div>
+    <button class="add-btn" onclick="addMerchRow()">+ Add item</button>
+    <div style="margin-top:12px;display:flex;gap:20px;flex-wrap:wrap;font-size:12px;padding-top:10px;border-top:0.5px solid var(--bdr);">
+      <span>Investment: <strong id="merch-invest">&#163;0</strong></span>
+      <span>Gross income: <strong id="merch-income" style="color:var(--c-mc-d)">&#163;0</strong></span>
+      <span>Net margin: <strong id="merch-margin" style="color:var(--c-mc-d)">&#163;0</strong></span>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div id="p-actlog" class="panel">
+    <div style="background:var(--c-lg-l);border:0.5px solid var(--c-lg);border-left:3px solid var(--c-lg);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--c-lg-d);margin-bottom:14px;line-height:1.5;">A complete real-time record of every change made by anyone on the team &mdash; tasks, events, shifts, donations and merchandise. Password protected to clear.</div>
+    <div class="g4" id="al-stats" style="margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;" id="al-filters"><span style="font-size:11px;color:var(--text2);font-weight:600;">Filter:</span></div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap;">
+      <input type="text" id="al-search" placeholder="Search by person or action..." style="flex:1;min-width:180px;padding:7px 10px;border:0.5px solid var(--bdr2);border-radius:6px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;">
+      <button class="btn" style="background:var(--d-bg);color:var(--d-t);border-color:var(--d-t);font-weight:600;" onclick="clearLog()">Clear log</button>
+    </div>
+    <div id="al-entries"><p style="font-size:12px;color:var(--text2);padding:30px 0;text-align:center;">No activity recorded yet.</p></div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="mbg" id="modal" style="display:none;" onclick="if(event.target===this)closeModal()">
+  <div class="modal" style="border-top:3px solid var(--c-pr);">
+    <h3 id="modal-title" style="color:var(--c-pr-d)">Add event</h3>
+    <label>Event title</label><input type="text" id="ev-title" placeholder="e.g. Evening concert">
+    <label>Session</label>
+    <select id="ev-slot">
+      <option value="m">Morning (9am&ndash;1pm)</option>
+      <option value="a">Afternoon (1pm&ndash;5pm)</option>
+      <option value="e">Evening (5pm&ndash;10pm)</option>
+      <option value="f">Faith &amp; Mission</option>
+    </select>
+    <label>Lead / contact</label><input type="text" id="ev-lead" placeholder="e.g. Hope Pugh">
+    <label>Notes</label><textarea id="ev-notes" rows="2" placeholder="Capacity, requirements..."></textarea>
+    <div class="mbtns">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-pr" onclick="saveEvent()">Add event</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAME MODAL -->
+<div class="nm-bg" id="nm-bg">
+  <div class="nm">
+    <h2>Welcome to Gaia 2026</h2>
+    <p>Enter your name so the whole team can see who has made changes, claimed shifts and logged donations.</p>
+    <input type="text" id="nm-input" placeholder="e.g. Adam Matthews" maxlength="40">
+    <button class="btn btn-em" style="width:100%;" onclick="setName()">Join planning hub</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Firebase init ────────────────────────────────────────────────────────────
+var firebaseConfig = {
+  apiKey: "AIzaSyCxoWgJ7SjG6L2Gwo1uKAA9AXLXmdUjuss",
+  authDomain: "gaia2026.firebaseapp.com",
+  databaseURL: "https://gaia2026-default-rtdb.firebaseio.com",
+  projectId: "gaia2026"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// ── Static data ──────────────────────────────────────────────────────────────
+var DAYS = [];
+for (var d = 12; d <= 31; d++) {
+  var dt = new Date(2026, 9, d);
+  var dow = dt.getDay();
+  DAYS.push({ d: d, dow: dow, label: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow], isWeekend: dow===0||dow===6 });
+}
+var dsel = document.getElementById('don-date');
+DAYS.forEach(function(day) {
+  var o = document.createElement('option');
+  o.value = day.d; o.textContent = day.d + ' October 2026';
+  dsel.appendChild(o);
+});
+
+var DON_SLOTS = DAYS.map(function(day) {
+  return { day: day.d, label: day.label, isWeekend: day.isWeekend, slots: [
+    { id: 'don-'+day.d+'-0', role: 'Donation Lead',     shift: 'Morning 9am-1pm'  },
+    { id: 'don-'+day.d+'-1', role: 'Roving Ambassador', shift: 'Morning 9am-1pm'  },
+    { id: 'don-'+day.d+'-2', role: 'Donation Lead',     shift: 'Afternoon 1-5pm'  },
+    { id: 'don-'+day.d+'-3', role: 'Roving Ambassador', shift: 'Afternoon 1-5pm'  },
+    { id: 'don-'+day.d+'-4', role: 'Donation Lead',     shift: 'Evening 5-10pm'   },
+    { id: 'don-'+day.d+'-5', role: 'Roving Ambassador', shift: 'Evening 5-10pm'   }
+  ]};
+});
+
+var MERCH_DEF = [
+  {name:'Gaia exhibition programme/catalogue',cat:'Print',cost:2.50,price:6.00,qty:300,status:'Plan',id:'m0'},
+  {name:'Swansea Minster branded postcards (set of 6)',cat:'Print',cost:0.80,price:3.50,qty:200,status:'Plan',id:'m1'},
+  {name:'Gaia canvas tote bag',cat:'Bags',cost:2.20,price:7.00,qty:150,status:'Plan',id:'m2'},
+  {name:'Swansea Minster enamel mug',cat:'Homeware',cost:4.50,price:12.00,qty:100,status:'Plan',id:'m3'},
+  {name:'Gaia-themed tea towel',cat:'Homeware',cost:2.80,price:8.00,qty:100,status:'Plan',id:'m4'},
+  {name:"Children's Gaia activity pack",cat:'Kids',cost:1.20,price:4.00,qty:150,status:'Plan',id:'m5'},
+  {name:'Luke Jerram exhibition print (A3)',cat:'Art',cost:5.00,price:18.00,qty:50,status:'Enquire',id:'m6'},
+  {name:'Gaia branded shortbread tin',cat:'Food',cost:3.50,price:9.00,qty:80,status:'Plan',id:'m7'},
+  {name:'Welsh honey jar (local supplier)',cat:'Food',cost:2.50,price:6.50,qty:60,status:'Book',id:'m8'},
+  {name:'Swansea Minster beeswax candle',cat:'Homeware',cost:3.00,price:8.00,qty:80,status:'Plan',id:'m9'},
+  {name:'Gaia Christmas ornament (globe)',cat:'Seasonal',cost:3.20,price:10.00,qty:100,status:'Plan',id:'m10'},
+  {name:'Swansea Minster branded chocolate bar',cat:'Food',cost:1.50,price:4.50,qty:120,status:'Plan',id:'m11'},
+  {name:'Miniature planets gift box (set of 2)',cat:'Gifts',cost:6.00,price:16.00,qty:100,status:'Plan',id:'planets-001',isNew:true}
+];
+
+var SEC_LABELS = {
+  ops:{label:'Operations & Logistics',bg:'#e6f1fb',color:'#0c447c'},
+  fin:{label:'Finance & Budgeting',bg:'#d1fae5',color:'#065f46'},
+  vol:{label:'Volunteer Coordination',bg:'#faeeda',color:'#633806'},
+  stake:{label:'Stakeholder & Clergy Liaison',bg:'#ede9fe',color:'#3C3489'},
+  admin:{label:'Administration',bg:'#fef3c7',color:'#92400e'},
+  fac:{label:'Facilities',bg:'#cffafe',color:'#164e63'},
+  hosp:{label:'Hospitality',bg:'#fdf2f8',color:'#701a75'}
+};
+
+var LOG_CATS = {
+  task: {label:'Task',    icon:'&#10003;',bg:'var(--s-bg)',  color:'var(--s-t)'},
+  event:{label:'Event',   icon:'+',       bg:'var(--c-pr-l)',color:'var(--c-pr-d)'},
+  shift:{label:'Shift',   icon:'S',       bg:'var(--c-sh-l)',color:'var(--c-sh-d)'},
+  don:  {label:'Donation',icon:'&#163;',  bg:'var(--c-dn-l)',color:'var(--c-dn-d)'},
+  vol:  {label:'Volunteer',icon:'V',      bg:'var(--w-bg)',  color:'var(--w-t)'},
+  merch:{label:'Merch',   icon:'M',       bg:'var(--c-mc-l)',color:'var(--c-mc-d)'}
+};
+
+var TC = {
+  adam:   {border:'#475569',bg:'#f1f5f9',text:'#1e293b'},
+  emma_h: {border:'#b45309',bg:'#fef3c7',text:'#92400e'},
+  josh:   {border:'#0e7490',bg:'#cffafe',text:'#164e63'},
+  justin: {border:'#059669',bg:'#d1fae5',text:'#065f46'},
+  rachel: {border:'#534AB7',bg:'#ede9fe',text:'#3C3489'},
+  hope:   {border:'#185FA5',bg:'#e6f1fb',text:'#0c447c'},
+  emma_w: {border:'#993556',bg:'#fce7f3',text:'#72243E'},
+  charlie:{border:'#854F0B',bg:'#faeeda',text:'#633806'},
+  geraint:{border:'#0F6E56',bg:'#e1f5ee',text:'#085041'}
+};
+
+var TEAM = [
+  {key:'adam',name:'Adam Matthews',role:'Operations Manager',av:'AM',avCls:'av-sl',
+   brief:'Adam holds overall operational responsibility for the Gaia 2026 exhibition. Emma Hooper and Josh Howells support on administration and facilities respectively.',
+   tasks:[
+     {t:'Build project income and expenditure tracker for the full 20-day period',tag:'plan',section:'fin'},
+     {t:'Set income targets per income stream and share with all team leads',tag:'plan',section:'fin'},
+     {t:'Monitor donation log daily during the exhibition and flag shortfalls to the team',tag:'plan',section:'fin'},
+     {t:'Confirm all ticket income flows to correct account - liaise with Geraint on Eventbrite',tag:'book',section:'fin'},
+     {t:'Oversee post-exhibition financial reconciliation',tag:'plan',section:'fin'},
+     {t:'Chair a Gaia project team meeting in September to align all leads',tag:'book',section:'stake'},
+     {t:'Brief the PCC on the exhibition programme, financial position and income targets',tag:'plan',section:'stake'},
+     {t:'Liaise with Justin Davies on the clergy launch event (12 Oct)',tag:'book',section:'stake'},
+     {t:'Act as primary point of contact for Luke Jerram studio throughout the exhibition',tag:'plan',section:'stake'},
+     {t:'Produce a post-exhibition impact summary for the Diocese, Mission Fund and PCC',tag:'plan',section:'stake'}
+   ]},
+  {key:'emma_h',name:'Emma Hooper',role:'Minster Administrator',av:'EH',avCls:'av-rp',
+   brief:'Emma Hooper provides essential administrative support across the Gaia project, relieving Adam Matthews, Justin Davies and other team leads of day-to-day correspondence, scheduling and coordination tasks.',
+   tasks:[
+     {t:'Manage all incoming Gaia-related enquiries and correspondence',tag:'plan',section:'admin'},
+     {t:'Coordinate volunteer sign-up forms and maintain the volunteer contact database',tag:'plan',section:'admin'},
+     {t:'Circulate the volunteer information pack once approved by Adam Matthews',tag:'plan',section:'admin'},
+     {t:'Prepare and print Gift Aid envelopes - liaise with Finance to confirm wording',tag:'urgent',section:'admin'},
+     {t:'Place all merchandise orders with suppliers by 1 October - coordinate with Geraint Jones on design files',tag:'urgent',section:'admin'},
+     {t:'Manage merchandise stock records and prepare a stocktake template',tag:'plan',section:'admin'},
+     {t:'Produce the devotional booklet - coordinate content with Justin Davies, design with Geraint Jones',tag:'plan',section:'admin'},
+     {t:'Prepare draft financial report template for Adam Matthews (post-exhibition PCC report)',tag:'plan',section:'fin'},
+     {t:'Compile visitor feedback and response station data for the post-exhibition impact report',tag:'plan',section:'admin'},
+     {t:'Maintain a shared Gaia document folder accessible to all team leads',tag:'plan',section:'admin'},
+     {t:'Coordinate school group booking confirmations and manage the schools schedule on behalf of Hope Pugh',tag:'book',section:'admin'}
+   ]},
+  {key:'josh',name:'Josh Howells',role:'Facilities & Hospitality Coordinator',av:'JH',avCls:'av-tl',
+   brief:'Josh Howells is responsible for all physical and operational readiness of the Minster for Gaia - 20 consecutive nights of extended public access. Josh also supports Charlie Wells on hospitality logistics for evening events.',
+   tasks:[
+     {t:'Conduct a full venue readiness assessment for extended 9am-10pm daily access',tag:'urgent',section:'fac'},
+     {t:'Confirm and document opening and closing procedures with the verger',tag:'plan',section:'fac'},
+     {t:'Confirm first aid, fire safety and public liability arrangements',tag:'urgent',section:'fac'},
+     {t:'Coordinate globe installation logistics with Luke Jerram technical team',tag:'book',section:'fac'},
+     {t:'Source and position 3x cash collection plates - confirm placement with Justin Davies',tag:'book',section:'fac'},
+     {t:'Set up and test SumUp contactless giving terminal in position by 10 Oct',tag:'book',section:'fac'},
+     {t:'Ensure cleaning schedule covers extended hours - brief the cleaning team',tag:'plan',section:'fac'},
+     {t:'Manage furniture, seating and staging requirements for evening events',tag:'plan',section:'fac'},
+     {t:'Liaise with Richard Ford (RACS) on any equipment needs for extended cafe operation',tag:'book',section:'fac'},
+     {t:'Set up prosecco/wine bar equipment and glassware for premium evening concert intervals',tag:'plan',section:'hosp'},
+     {t:'Coordinate front of house logistics for all ticketed evening events',tag:'plan',section:'hosp'},
+     {t:'Ensure the Minster is presentable and well-lit for each session',tag:'plan',section:'hosp'},
+     {t:'Brief volunteers on Minster access procedures, emergency exits and facilities',tag:'plan',section:'fac'}
+   ]},
+  {key:'justin',name:'Rev Canon Justin Davies',role:'Minster Leader - Faith, Witness & Mission',av:'JD',avCls:'av-em',
+   brief:'Justin to lead on the theological and faith integration of the Gaia exhibition. The devotional booklet and Gift Aid envelopes are coordinated by Emma Hooper.',
+   tasks:[
+     {t:'Organise the clergy launch event at the opening (12 Oct) - guest list to Emma Hooper for admin',tag:'book'},
+     {t:'Organise a BSL interpreted service or event under Gaia',tag:'book'},
+     {t:'Write a 4-week Gaia sermon series: Seeing the Earth (Sundays 13, 20, 27 Oct + 3 Nov)',tag:'plan'},
+     {t:'Design a daily 8am Morning Prayer themed around creation care and earth stewardship',tag:'plan'},
+     {t:'Plan Compline service at 9:45pm on selected evenings',tag:'plan'},
+     {t:'Commission a Service of Light and Creation - one major liturgical event under Gaia',tag:'plan'},
+     {t:'Liaise with Rachel Bunting on a youth-focused faith night under the globe',tag:'plan'},
+     {t:'Invite local faith leaders for an interfaith evening of reflection',tag:'book'},
+     {t:'Provide devotional booklet content to Emma Hooper for production',tag:'plan'},
+     {t:'Coordinate pastoral volunteer rota - spiritual welcome presence for each session',tag:'book'},
+     {t:'Plan a baptism or confirmation service during the exhibition period',tag:'plan'},
+     {t:'Brief all clergy and pastoral volunteers on the donation ask',tag:'plan'}
+   ]},
+  {key:'rachel',name:'Rachel Bunting',role:'Under 25s Lead - Youth & Young Adults',av:'RB',avCls:'av-pu',
+   brief:'Rachel to develop a dedicated free programme for young people across the exhibition period. All youth sessions are free to attend.',
+   tasks:[
+     {t:'Plan a weekly Youth Night under Gaia (Fridays 6-8pm, free, donation invited)',tag:'plan'},
+     {t:'Design a youth confirmation group visit with reflection session',tag:'plan'},
+     {t:'Create a Gaia and Me creative response session for 11-18s (free)',tag:'plan'},
+     {t:'Coordinate a young adults theology and conversation evening (18-25s, free)',tag:'plan'},
+     {t:'Design half-term programme (26-30 Oct) with family-focused drop-in activities (free)',tag:'plan'},
+     {t:'Liaise with Hope Pugh on schools music programme faith component',tag:'book'},
+     {t:'Produce Gaia-themed youth prayer/activity sheet - pass to Emma Hooper for printing',tag:'plan'},
+     {t:'Run at least one informal contemporary worship evening under the globe (free)',tag:'plan'},
+     {t:'Liaise with Geraint Jones on youth programme social media promotion',tag:'plan'}
+   ]},
+  {key:'hope',name:'Hope Pugh',role:'Director of Musical Engagement - Performances & Schools',av:'HP',avCls:'av-bl',
+   brief:'Hope to develop: (1) a FREE schools programme; (2) high-end paid evening performances including flamenco, Bollywood dance and world music. School booking administration is handled by Emma Hooper.',
+   tasks:[
+     {t:'Design FREE primary schools programme: 30-min visit + performance slot under Gaia',tag:'plan'},
+     {t:'Identify 8-10 primary schools and pass contact details to Emma Hooper for booking',tag:'plan'},
+     {t:'Design FREE secondary schools programme (KS3/4) with compositional response to Gaia',tag:'plan'},
+     {t:'Brief schools on the donation opportunity - invite voluntary staff/parent contributions',tag:'plan'},
+     {t:'Book 4-6 premium paid evening concerts (Fri/Sat) - Welsh Male Voice Choir, String Quartet, Jazz, A Cappella',tag:'book'},
+     {t:'Invite the flamenco dancer previously hosted at the Minster to perform under Gaia',tag:'book'},
+     {t:'Research and approach a Bollywood dance group for a performance evening',tag:'book'},
+     {t:'Explore further visiting artists and world music/dance performers',tag:'plan'},
+     {t:'Set premium ticket pricing: 15-25 per person - coordinate with Adam on ticketing',tag:'plan'},
+     {t:'Book at least one choral evensong or choral concert under Gaia',tag:'book'},
+     {t:'Arrange half-term family concert (Wed 28 Oct) - paid, 5-10 per ticket',tag:'plan'},
+     {t:'Coordinate with UWTSD on student performance slots',tag:'book'},
+     {t:'Confirm piano arrangements for the period (Swansea University Steinway)',tag:'urgent'},
+     {t:'Share full performance programme with Geraint Jones for ticketing and social promotion',tag:'plan'}
+   ]},
+  {key:'emma_w',name:'Emma Williams-Dulley',role:'Community Engagement Officer',av:'EW',avCls:'av-pi',
+   brief:'Emma to develop a wide free community engagement programme. Focus on community partnerships, programme delivery and visitor experience.',
+   tasks:[
+     {t:'Coordinate guided meditation/wellbeing sessions (10-10:45am, free, donation invited)',tag:'plan'},
+     {t:'Book intergenerational art workshop programme - free, afternoons',tag:'plan'},
+     {t:'Organise community choir drop-in sessions (Wednesday evenings, free)',tag:'plan'},
+     {t:'Contact Swansea University, UWTSD and Swansea College for group bookings',tag:'book'},
+     {t:'Arrange accessible sessions for care homes, disability groups and social prescribing networks',tag:'book'},
+     {t:'Coordinate Our Planet - What Next? community panel discussion (free)',tag:'plan'},
+     {t:'Liaise with Nerys Evans (Swansea Council) and Creative Swansea for co-promotion',tag:'book'},
+     {t:'Arrange professional photography and video documentation for grant reporting',tag:'book'},
+     {t:'Set up a visitor response station with prompts beneath Gaia',tag:'plan'},
+     {t:'Brief Geraint Jones on community stories for press and social coverage',tag:'plan'}
+   ]},
+  {key:'charlie',name:'Charlie Wells',role:'Cafe Manager - Catering & Hospitality',av:'CW',avCls:'av-or',
+   brief:'Charlie to develop a comprehensive catering strategy across the 13-hour daily operation. Josh Howells handles bar setup and front-of-house logistics for evening events.',
+   tasks:[
+     {t:'Design extended cafe hours: 9am-7pm standard, extended to 10pm on event nights',tag:'plan'},
+     {t:'Create Gaia-themed seasonal menu: Earth & Sky - harvest soups, cosmic cakes etc.',tag:'plan'},
+     {t:'Develop pre-concert evening catering package (wine + canapes, target 12pp)',tag:'plan'},
+     {t:'Brief Josh Howells on prosecco/wine bar setup and glassware requirements',tag:'plan'},
+     {t:'Design optional schools group hot drink + snack package',tag:'plan'},
+     {t:'Create Gaia-themed takeaway packaging - brief Geraint Jones on design',tag:'book'},
+     {t:'Confirm additional staffing requirements for extended hours with Adam Matthews',tag:'urgent'},
+     {t:'Develop food merchandise line - pass items to Emma Hooper for ordering',tag:'plan'},
+     {t:'Set daily cafe revenue targets for the 20-day period and share with Adam',tag:'plan'}
+   ]},
+  {key:'geraint',name:'Geraint Jones',role:'Digital Communications Officer - Marketing & PR',av:'GJ',avCls:'av-gr',
+   brief:'Geraint to deliver a comprehensive digital and physical marketing campaign for Gaia 2026. Emma Hooper coordinates print production runs.',
+   tasks:[
+     {t:'Develop full Gaia 2026 marketing plan and timeline - present to Adam by 1 July 2026',tag:'urgent'},
+     {t:'Design brand assets: exhibition poster, digital banners, social media templates',tag:'plan'},
+     {t:'Build dedicated Gaia 2026 landing page on the Minster website',tag:'plan'},
+     {t:'Set up Eventbrite ticketing for all premium paid evening concerts and performances',tag:'book'},
+     {t:'Create social media content calendar for Oct 1-31',tag:'plan'},
+     {t:'Produce 20 days to Gaia countdown campaign - daily teasers from 1 Oct',tag:'plan'},
+     {t:'Write and distribute press release to South Wales Evening Post, BBC Wales, ITV Wales',tag:'book'},
+     {t:'Contact Luke Jerram studio for approved exhibition images and promotional materials',tag:'book'},
+     {t:'Generate online giving QR code - pass to Emma Hooper for all print materials',tag:'urgent'},
+     {t:'Create branded merchandise design files - pass to Emma Hooper for supplier ordering by 1 Sep',tag:'urgent'},
+     {t:'Document exhibition with photography and video for social media and grants',tag:'plan'},
+     {t:'Produce post-exhibition impact report: visitor data, social reach, press coverage, income',tag:'plan'},
+     {t:'Liaise with Charlie Wells on branded cafe packaging and menu board design',tag:'plan'},
+     {t:'Set up email newsletter campaign: pre-launch, mid-exhibition and closing night editions',tag:'plan'}
+   ]}
+];
+
+var EVENTS_DEF = {
+  '12-e':[{title:'Opening Night + Clergy Launch',lead:'Adam Matthews + Justin Davies',slot:'e',notes:'Opening. Josh Howells front of house. Donation ask at close.'}],
+  '13-f':[{title:'Morning Prayer: Let there be light',lead:'Justin Davies',slot:'f',notes:'First Sunday - creation sermon series.'}],
+  '14-m':[{title:'FREE Schools visit - morning',lead:'Hope Pugh',slot:'m',notes:'Free primary school visits. Emma Hooper managing bookings.'}],
+  '16-e':[{title:'Evening concert - TBC (paid)',lead:'Hope Pugh',slot:'e',notes:'Premium ticketed. Josh Howells front of house.'}],
+  '17-a':[{title:'Meditation under Gaia (free)',lead:'Emma Williams-Dulley',slot:'a',notes:'10-10:45am. Free. Donation invited.'}],
+  '20-f':[{title:'Morning Prayer: Stewardship',lead:'Justin Davies',slot:'f',notes:'Second Sunday - creation series.'}],
+  '21-a':[{title:'Bereavement Group + Gaia (free)',lead:'Pastoral team',slot:'a',notes:'Free. Special session under globe.'}],
+  '23-e':[{title:'Flamenco evening - TBC (paid)',lead:'Hope Pugh',slot:'e',notes:'Ticketed. Josh Howells front of house.'}],
+  '24-m':[{title:'FREE Schools visit - morning',lead:'Hope Pugh',slot:'m',notes:'Free. Emma Hooper coordinating bookings.'}],
+  '25-e':[{title:'Youth Night under Gaia (free)',lead:'Rachel Bunting',slot:'e',notes:'Free. 6-8pm. Donation invited.'}],
+  '27-f':[{title:'Morning Prayer: Cry of the Earth',lead:'Justin Davies',slot:'f',notes:'Third Sunday - climate and faith.'}],
+  '28-a':[{title:'Half-term family concert (paid)',lead:'Hope Pugh',slot:'a',notes:'2pm. Paid, 5-10 per ticket.'}],
+  '28-e':[{title:'Our Planet - What Next? (free)',lead:'Emma Williams-Dulley',slot:'e',notes:'Free community panel. Donation invited.'}],
+  '29-e':[{title:'Bollywood dance evening - TBC (paid)',lead:'Hope Pugh',slot:'e',notes:'Ticketed. Josh Howells front of house.'}],
+  '30-f':[{title:'BSL interpreted service/event',lead:'Justin Davies',slot:'f',notes:'BSL interpreter required. Open to all.'}],
+  '31-e':[{title:'Closing Night - Farewell to Gaia',lead:'All staff',slot:'e',notes:'Closing celebration. Final donation appeal.'}]
+};
+
+var MILESTONES = [
+  {date:'PRIORITY',text:'Continue grant applications - 5,000 secured from Mission Fund. 13,462 still to raise.',urgent:true},
+  {date:'1 Jul 2026',text:'Geraint Jones: Gaia marketing plan presented to Adam Matthews'},
+  {date:'Sep 2026',text:'Adam: Project team meeting. Emma Hooper: Volunteer packs circulated. Josh: Venue assessment complete.'},
+  {date:'1 Oct 2026',text:'Emma Hooper: All merchandise ordered. Volunteer recruitment closes. Online giving QR live.'},
+  {date:'5 Oct 2026',text:'Volunteer briefing held. Josh Howells: Venue fully prepared. Shift rota completed.'},
+  {date:'8 Oct 2026',text:'All performances confirmed. Ticketing live. Press release issued.'},
+  {date:'10 Oct 2026',text:'Schools bookings finalised. Josh: Collection plates and terminals in position.'},
+  {date:'12 Oct 2026',text:'GAIA OPENS - Free entry. Clergy launch. Donations actively sought. 9am-10pm.'},
+  {date:'31 Oct 2026',text:'GAIA CLOSES - Final night closing donation appeal.'},
+  {date:'7 Nov 2026',text:'Financial reconciliation. Emma Hooper: Stocktake complete. Gift Aid claims prepared.'},
+  {date:'14 Nov 2026',text:'Adam Matthews: Financial report to PCC and Diocese.'},
+  {date:'30 Nov 2026',text:'Post-exhibition report complete. Grant claims submitted.'}
+];
+
+var FIN_TARGETS = [
+  {label:'Evening concert & performance ticket sales',target:16200,cat:'Performances',color:'var(--c-pr)'},
+  {label:'Cafe revenue uplift (Helios benchmark: 873%)',target:9000,cat:'Cafe',color:'var(--c-sh-d)'},
+  {label:'Visitor donations - cash, contactless, Gift Aid & online',target:4000,cat:'Donations',color:'var(--c-dn-d)'},
+  {label:'Merchandise sales (incl. miniature planets gift box)',target:3200,cat:'Merchandise',color:'var(--c-mc-d)'},
+  {label:'Opening/closing night event income',target:1500,cat:'Events',color:'var(--c-ov-d)'},
+  {label:'Community sessions (paid workshops)',target:800,cat:'Community',color:'var(--c-tm-d)'},
+  {label:'Half-term family concert ticket sales',target:1200,cat:'Performances',color:'var(--c-pr)'}
+];
+
+// ── App state ────────────────────────────────────────────────────────────────
+var userName = '';
+var events = {};
+var tasks = {};
+var merch = [];
+var donLog = [];
+var actLog = [];
+var modalDay = null;
+var activeFilter = 'all';
+var LOG_PWD = 'Gaia26';
+var appReady = false;
+
+// ── Name ─────────────────────────────────────────────────────────────────────
+function getStoredName(){try{return localStorage.getItem('gaia-username')||'';}catch(e){return '';}}
+function storeLocalName(n){try{localStorage.setItem('gaia-username',n);}catch(e){}}
+
+function setName(){
+  var v = document.getElementById('nm-input').value.trim();
+  if(!v) return;
+  userName = v; storeLocalName(v);
+  document.getElementById('nm-bg').style.display='none';
+  document.getElementById('user-pill').textContent=v;
+  document.getElementById('don-by').value=v;
+  initFirebase();
+}
+document.getElementById('nm-input').addEventListener('keydown',function(e){if(e.key==='Enter')setName();});
+
+function changeName(){
+  var n=prompt('Change your name:',userName);
+  if(n&&n.trim()){userName=n.trim();storeLocalName(userName);document.getElementById('user-pill').textContent=userName;document.getElementById('don-by').value=userName;showToast('Name updated');}
+}
+
+// ── Firebase sync ─────────────────────────────────────────────────────────────
+function initFirebase(){
+  document.getElementById('sync-status').textContent='Connecting...';
+  var ref = db.ref('gaia');
+
+  // Seed default data if database is empty
+  ref.once('value', function(snap){
+    var data = snap.val();
+    if(!data || !data.events){
+      ref.set({
+        events: EVENTS_DEF,
+        tasks: {},
+        merch: MERCH_DEF,
+        donlog: [],
+        actlog: []
+      });
+    }
+  });
+
+  // Listen for real-time updates
+  ref.on('value', function(snap){
+    var data = snap.val() || {};
+    events = data.events || EVENTS_DEF;
+    tasks  = data.tasks  || {};
+    merch  = data.merch  ? objToArr(data.merch) : MERCH_DEF;
+    donLog = data.donlog ? objToArr(data.donlog) : [];
+    actLog = data.actlog ? objToArr(data.actlog).reverse() : [];
+
+    // Ensure planets item exists
+    var has = merch.some(function(m){return m.id==='planets-001';});
+    if(!has){ merch.push(MERCH_DEF[MERCH_DEF.length-1]); fbSet('merch',merch); }
+
+    var now = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('sync-status').textContent='Live \u00b7 updated '+now;
+
+    if(!appReady){
+      appReady=true;
+      document.getElementById('cal-loading').style.display='none';
+      document.getElementById('cal-grid').style.display='grid';
+    }
+    renderAll();
+  }, function(err){
+    document.getElementById('sync-status').textContent='Connection error';
+    console.error(err);
+  });
+}
+
+// Firebase arrays are stored as objects with numeric keys — convert back
+function objToArr(obj){
+  if(Array.isArray(obj)) return obj;
+  var arr=[];
+  Object.keys(obj).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(k){arr.push(obj[k]);});
+  return arr;
+}
+
+function fbSet(key, val){
+  db.ref('gaia/'+key).set(val);
+}
+
+function fbUpdate(path, val){
+  var up={}; up['gaia/'+path]=val;
+  db.ref().update(up);
+}
+
+// ── Activity log ──────────────────────────────────────────────────────────────
+function nowStamp(){
+  var n=new Date();
+  return {
+    date: n.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
+    time: n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+  };
+}
+
+function logActivity(section, action){
+  var s=nowStamp();
+  var entry={id:Date.now()+'_'+Math.random().toString(36).slice(2,5),who:userName||'Unknown',section:section,action:action,date:s.date,time:s.time};
+  db.ref('gaia/actlog').push(entry);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg,isErr){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=isErr?'var(--d-t)':'var(--em)';
+  t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2500);
+}
+
+// ── Render all ────────────────────────────────────────────────────────────────
+function renderAll(){
+  renderOverview(); renderCal(); renderShifts(); renderTeam();
+  renderDonations(); renderMerch(); renderActLog();
+}
+
+// ── Overview ──────────────────────────────────────────────────────────────────
+function renderOverview(){
+  document.getElementById('milestones').innerHTML=MILESTONES.map(function(m){
+    return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:0.5px solid var(--bdr);font-size:12px;"><span style="min-width:90px;flex-shrink:0;font-weight:700;'+(m.urgent?'color:var(--d-t)':'color:var(--text2)')+'">'+m.date+'</span><span style="'+(m.urgent?'color:var(--d-t);font-weight:600;':'')+'">'+m.text+'</span></div>';
+  }).join('');
+  var allT=TEAM.reduce(function(a,p){return a+p.tasks.length;},0);
+  var doneT=TEAM.reduce(function(a,p){return a+p.tasks.filter(function(_,i){return tasks[p.key+'_'+i];}).length;},0);
+  var pct=Math.round(doneT/allT*100);
+  document.getElementById('prog-status').innerHTML='<div style="font-size:12px;color:var(--text2);margin-bottom:5px;">'+doneT+' of '+allT+' tasks completed across all teams ('+pct+'%)</div><div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>';
+  var total=FIN_TARGETS.reduce(function(a,f){return a+f.target;},0);
+  document.getElementById('fin-targets').innerHTML=FIN_TARGETS.map(function(f){
+    return '<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--bdr);font-size:12px;"><span style="flex:1;">'+f.label+'</span><span style="font-size:10px;padding:2px 7px;border-radius:10px;background:var(--bg3);color:'+f.color+';font-weight:700;white-space:nowrap;">'+f.cat+'</span><span style="font-weight:700;color:'+f.color+';min-width:60px;text-align:right;">&#163;'+f.target.toLocaleString()+'</span></div>';
+  }).join('')+'<div style="display:flex;justify-content:flex-end;padding:10px 0 0;font-size:13px;font-weight:700;">Total: <span style="color:var(--c-ov);margin-left:8px;">&#163;'+total.toLocaleString()+'</span></div>';
+}
+
+// ── Calendar ──────────────────────────────────────────────────────────────────
+function renderCal(){
+  var sc={m:'ev-m',a:'ev-a',e:'ev-e',f:'ev-f'};
+  document.getElementById('cal-grid').innerHTML=DAYS.map(function(day){
+    var dayEvs=[];
+    Object.keys(events).forEach(function(k){
+      if(k.indexOf(day.d+'-')===0){
+        var arr=events[k]||[];
+        if(!Array.isArray(arr)){arr=objToArr(arr);}
+        arr.forEach(function(ev){dayEvs.push(Object.assign({},ev,{key:k}));});
+      }
+    });
+    var evHtml=dayEvs.map(function(e){
+      var title=e.title.length>30?e.title.slice(0,27)+'...':e.title;
+      return '<div class="ev '+(sc[e.slot]||'ev-m')+'" onclick="event.stopPropagation()">'+title+(e.addedBy?'<div class="who-added">'+e.addedBy+'</div>':'')+'<button class="ev-del" onclick="deleteEvent(\''+e.key+'\',event)">x</button></div>';
+    }).join('');
+    return '<div class="cal-cell'+(day.isWeekend?' we':'')+'" onclick="openModal('+day.d+')"><div class="cal-day"><strong>'+day.d+' '+day.label+'</strong>'+(day.isWeekend?'<span class="we-tag">WE</span>':'')+' </div>'+evHtml+'<div class="add-ev" onclick="event.stopPropagation();openModal('+day.d+')">+ add event</div></div>';
+  }).join('');
+}
+
+// ── Shifts ────────────────────────────────────────────────────────────────────
+function renderShifts(){
+  var shifts=['Opening 9am-1pm','Afternoon 1-5pm','Evening 5-10pm'];
+  var cols='110px repeat('+DAYS.length+',minmax(26px,1fr))';
+  var html='<div style="display:grid;grid-template-columns:'+cols+';gap:2px;min-width:700px;"><div></div>';
+  html+=DAYS.map(function(d){return '<div style="text-align:center;padding:2px;color:var(--c-sh-d);font-size:9px;font-weight:700;">'+d.d+'<br><span style="font-weight:400;color:var(--text2)">'+d.label+'</span></div>';}).join('');
+  shifts.forEach(function(s,si){
+    html+='<div style="padding:3px;font-size:10px;font-weight:700;color:var(--c-sh-d);">'+s+'</div>';
+    DAYS.forEach(function(day){
+      var k='shift-'+day.d+'-'+si;
+      var val=tasks[k]; var filled=!!val; var we=day.isWeekend;
+      var who=(val&&val!==true)?String(val).split('|')[0]:'';
+      var firstName=who?who.split(' ')[0]:'';
+      html+='<div class="sh-cell'+(filled?' filled':(we?' we-cell':''))+'" onclick="toggleShift(\''+k+'\',\''+s+'\','+day.d+')">'+(filled?('&#10003;<span class="filler">'+firstName+'</span>'):'+')+'</div>';
+    });
+  });
+  html+='</div>';
+  document.getElementById('shift-rota').innerHTML=html;
+}
+
+// ── Team ──────────────────────────────────────────────────────────────────────
+function renderTeam(){
+  document.getElementById('team-cards').innerHTML=TEAM.map(function(p){
+    var tc=TC[p.key]||{border:'#888',bg:'#f5f5f5',text:'#333'};
+    var lastSec='';
+    var taskHtml=p.tasks.map(function(t,i){
+      var k=p.key+'_'+i; var val=tasks[k]; var done=!!val;
+      var who=(val&&val!==true)?String(val).split('|')[0]:'';
+      var when=(val&&val!==true)?String(val).split('|')[1]:'';
+      var tclass=t.tag==='plan'?'tag-plan':(t.tag==='book'?'tag-book':'tag-urgent');
+      var tlabel=t.tag==='plan'?'Plan':(t.tag==='book'?'Book':'Urgent');
+      var sh='';
+      if(t.section&&t.section!==lastSec){
+        lastSec=t.section;
+        var sl=SEC_LABELS[t.section];
+        if(sl) sh='</ul><div style="margin-top:10px;margin-bottom:4px;"><span class="task-section-label" style="background:'+sl.bg+';color:'+sl.color+';">'+sl.label+'</span></div><ul class="task-list">';
+      }
+      var safeTask=t.t.replace(/'/g,'&#39;');
+      var safeName=p.name.replace(/'/g,'&#39;');
+      return sh+'<li class="ti"><div class="tcb'+(done?' done':'')+'" onclick="toggleTask(\''+k+'\',\''+safeName+'\',\''+safeTask+'\')" style="'+(done?'':'border-color:'+tc.border+';')+'">'+(done?'&#10003;':'')+'</div><div style="flex:1;"><span class="tt'+(done?' done':'')+'">'+t.t+'</span>'+(done&&who?'<div class="task-who">&#10003; '+who+(when?' &middot; '+when:'')+'</div>':'')+'</div><span class="ttag '+tclass+'">'+tlabel+'</span></li>';
+    }).join('');
+    var done=p.tasks.filter(function(_,i){return tasks[p.key+'_'+i];}).length;
+    return '<div class="person-card" style="border-top:3px solid '+tc.border+';"><div class="phdr"><div class="avatar '+p.avCls+'">'+p.av+'</div><div class="pinfo"><h4 style="color:'+tc.text+'">'+p.name+'</h4><p>'+p.role+' &middot; '+done+'/'+p.tasks.length+' tasks</p></div></div><div class="brief" style="border-left-color:'+tc.border+';background:'+tc.bg+';color:'+tc.text+';">'+p.brief+'</div><ul class="task-list">'+taskHtml+'</ul></div>';
+  }).join('');
+}
+
+// ── Donations ─────────────────────────────────────────────────────────────────
+function renderDonations(){
+  document.getElementById('don-sessions').innerHTML=DON_SLOTS.map(function(day){
+    var total=donLog.filter(function(l){return l.day==day.day;}).reduce(function(a,l){return a+Number(l.amount);},0);
+    var bb=total>=200?'var(--s-bg)':(total>=100?'var(--w-bg)':'var(--d-bg)');
+    var bt=total>=200?'var(--s-t)':(total>=100?'var(--w-t)':'var(--d-t)');
+    var slotHtml=day.slots.map(function(sl){
+      var val=tasks[sl.id]; var claimed=!!val;
+      var who=(val&&val!==true)?String(val).split('|')[0]:'';
+      return '<div class="vol-slot'+(claimed?' claimed':'')+'" onclick="toggleDonVol(\''+sl.id+'\',\''+sl.role+'\','+day.day+')"><div class="vs-role">'+sl.role+'</div><div class="vs-name">'+sl.shift+'</div><div class="vs-name" style="margin-top:3px;">'+(claimed?('&#10003; '+(who||'Claimed')):'Click to claim')+'</div></div>';
+    }).join('');
+    return '<div class="don-session"><div class="don-session-hdr"><span class="don-session-title">'+day.day+' October &mdash; '+day.label+(day.isWeekend?' (Weekend)':'')+' </span><span class="don-badge" style="background:'+bb+';color:'+bt+';">&#163;'+total.toFixed(2)+' logged</span></div><div class="don-volunteers">'+slotHtml+'</div></div>';
+  }).join('');
+  var tot=donLog.reduce(function(a,l){return a+Number(l.amount);},0);
+  document.getElementById('don-total').textContent='&#163;'+tot.toFixed(2);
+  document.getElementById('don-count').textContent=donLog.length;
+  var typeClass={cash:'type-cash',card:'type-card',gift:'type-gift',online:'type-online'};
+  var typeLabel={cash:'Cash',card:'Contactless',gift:'Gift Aid',online:'Online/QR'};
+  var sorted=donLog.slice().reverse();
+  document.getElementById('don-log').innerHTML=sorted.length===0?'<p style="font-size:12px;color:var(--text2);padding:12px 0;">No donations logged yet.</p>':sorted.map(function(l){
+    return '<div class="don-log-row"><span class="don-amount">&#163;'+Number(l.amount).toFixed(2)+'</span><span class="don-type '+(typeClass[l.type]||'type-cash')+'">'+(typeLabel[l.type]||l.type)+'</span><span style="flex:1;color:var(--text2);">'+l.day+' Oct &middot; '+l.session+'</span><span style="color:var(--text2);font-size:11px;">'+l.by+'</span></div>';
+  }).join('');
+}
+
+// ── Merch ─────────────────────────────────────────────────────────────────────
+function renderMerch(){
+  var sc={Plan:['var(--i-bg)','var(--i-t)'],Book:['var(--w-bg)','var(--w-t)'],Done:['var(--s-bg)','var(--s-t)'],Ordered:['var(--s-bg)','var(--s-t)'],Enquire:['var(--bdr)','var(--text2)']};
+  var inv=0,inc=0;
+  document.getElementById('merch-body').innerHTML=merch.map(function(m){
+    var g=m.price*m.qty,c2=m.cost*m.qty,margin=g>0?Math.round((g-c2)/g*100):0;
+    inv+=c2; inc+=g; var s=sc[m.status]||sc['Plan']; var isNew=m.id==='planets-001';
+    return '<tr'+(isNew?' class="new-item"':'')+'><td>'+m.name+(isNew?' <span style="font-size:9px;padding:1px 5px;border-radius:8px;background:var(--s-bg);color:var(--s-t);font-weight:700;">NEW</span>':'')+'</td><td style="color:var(--text2)">'+m.cat+'</td><td>&#163;'+Number(m.cost).toFixed(2)+'</td><td>&#163;'+Number(m.price).toFixed(2)+'</td><td>'+m.qty+'</td><td class="profit">&#163;'+g.toFixed(0)+'</td><td style="color:var(--text2)">'+margin+'%</td><td><span style="font-size:10px;padding:2px 7px;border-radius:10px;background:'+s[0]+';color:'+s[1]+';font-weight:700;">'+m.status+'</span></td></tr>';
+  }).join('');
+  document.getElementById('merch-count').textContent=merch.length;
+  document.getElementById('merch-invest').textContent='&#163;'+inv.toFixed(0);
+  document.getElementById('merch-income').textContent='&#163;'+inc.toFixed(0);
+  document.getElementById('merch-inc-stat').textContent='&#163;'+inc.toFixed(0);
+  document.getElementById('merch-margin').textContent='&#163;'+(inc-inv).toFixed(0);
+}
+
+// ── Activity log render ───────────────────────────────────────────────────────
+function renderActLog(){
+  var skeys=Object.keys(LOG_CATS);
+  var counts={};
+  skeys.forEach(function(s){counts[s]=actLog.filter(function(e){return e.section===s;}).length;});
+  var statItems=[{k:'all',label:'All activity',count:actLog.length,bg:'var(--c-lg-l)',color:'var(--c-lg-d)'}];
+  skeys.filter(function(s){return counts[s]>0;}).forEach(function(s){statItems.push(Object.assign({k:s,count:counts[s]},LOG_CATS[s]));});
+  document.getElementById('al-stats').innerHTML=statItems.map(function(s){
+    return '<div class="stat" style="border-top:2px solid '+(s.color||'var(--c-lg)')+';cursor:pointer;" onclick="setFilter(\''+s.k+'\')"><label style="color:'+(s.color||'var(--c-lg-d)')+';">'+s.label+'</label><span style="color:'+(s.color||'var(--c-lg-d)')+';">'+s.count+'</span><small>entries</small></div>';
+  }).join('');
+  var allF=[{k:'all',label:'All'}].concat(skeys.map(function(s){return{k:s,label:LOG_CATS[s].label};}));
+  document.getElementById('al-filters').innerHTML='<span style="font-size:11px;color:var(--text2);font-weight:600;">Filter:</span>'+allF.map(function(f){
+    return '<button class="al-filter-btn'+(activeFilter===f.k?' act':'')+'" onclick="setFilter(\''+f.k+'\')">'+f.label+'</button>';
+  }).join('');
+  var search=(document.getElementById('al-search').value||'').toLowerCase();
+  var filtered=actLog.slice();
+  if(activeFilter!=='all') filtered=filtered.filter(function(e){return e.section===activeFilter;});
+  if(search) filtered=filtered.filter(function(e){return e.who.toLowerCase().indexOf(search)>=0||e.action.toLowerCase().indexOf(search)>=0;});
+  if(filtered.length===0){
+    document.getElementById('al-entries').innerHTML='<p style="font-size:12px;color:var(--text2);padding:30px 0;text-align:center;">'+(actLog.length===0?'No activity recorded yet. Changes made by the team will appear here.':'No entries match your filter.')+'</p>';
+    return;
+  }
+  var lastDate='';
+  document.getElementById('al-entries').innerHTML=filtered.map(function(entry){
+    var sec=LOG_CATS[entry.section]||{icon:'-',bg:'var(--bdr)',color:'var(--text2)',label:entry.section};
+    var dh='';
+    if(entry.date!==lastDate){lastDate=entry.date;dh='<div style="font-size:11px;font-weight:700;color:var(--text2);padding:10px 0 4px;border-bottom:0.5px solid var(--bdr);">'+entry.date+'</div>';}
+    return dh+'<div class="al-row"><div class="al-icon" style="color:'+sec.color+';">'+sec.icon+'</div><div class="al-body"><div class="al-action">'+entry.action+'</div><div class="al-meta"><span class="al-who">'+entry.who+'</span><span style="color:var(--text3);font-size:11px;">'+entry.time+'</span><span class="al-section" style="background:'+sec.bg+';color:'+sec.color+';">'+sec.label+'</span></div></div></div>';
+  }).join('');
+}
+
+function setFilter(k){activeFilter=k;renderActLog();}
+document.getElementById('al-search').addEventListener('input',renderActLog);
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function openModal(day){
+  modalDay=day;
+  document.getElementById('modal-title').textContent='Add event - '+day+' October 2026';
+  ['ev-title','ev-lead','ev-notes'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('modal').style.display='flex';
+  setTimeout(function(){document.getElementById('ev-title').focus();},50);
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+function saveEvent(){
+  var title=document.getElementById('ev-title').value.trim();
+  if(!title) return;
+  var slot=document.getElementById('ev-slot').value;
+  var slotNames={m:'Morning',a:'Afternoon',e:'Evening',f:'Faith & Mission'};
+  var lead=document.getElementById('ev-lead').value.trim();
+  var notes=document.getElementById('ev-notes').value.trim();
+  var k=modalDay+'-'+slot;
+  var existing=events[k];
+  var arr=existing?( Array.isArray(existing)?existing.slice():objToArr(existing) ):[];
+  arr.push({title:title,slot:slot,lead:lead,notes:notes,addedBy:userName,addedAt:new Date().toLocaleDateString('en-GB')});
+  fbUpdate('events/'+k, arr);
+  logActivity('event','Added event "'+title+'" on '+modalDay+' Oct ('+( slotNames[slot]||slot)+')');
+  closeModal(); showToast('Event added');
+}
+
+function deleteEvent(key,e){
+  e.stopPropagation();
+  if(!confirm('Remove this event?')) return;
+  fbUpdate('events/'+key, []);
+  logActivity('event','Removed event from '+key.split('-')[0]+' Oct');
+  showToast('Event removed');
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function toggleTask(key,personName,taskText){
+  var cur=tasks[key];
+  if(cur){
+    fbUpdate('tasks/'+key, false);
+    logActivity('task','Unmarked task for '+personName+': "'+taskText+'"');
+    showToast('Task unmarked');
+  } else {
+    var now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    fbUpdate('tasks/'+key, userName+'|'+now);
+    logActivity('task','Completed task for '+personName+': "'+taskText+'"');
+    showToast('Task completed - '+userName);
+  }
+}
+
+function toggleShift(key,shiftName,day){
+  var cur=tasks[key];
+  if(cur){
+    fbUpdate('tasks/'+key, false);
+    logActivity('shift','Released shift: '+shiftName+' on '+day+' Oct');
+    showToast('Shift released');
+  } else {
+    fbUpdate('tasks/'+key, userName+'|claimed');
+    logActivity('shift','Claimed shift: '+shiftName+' on '+day+' Oct');
+    showToast('Shift claimed - '+userName);
+  }
+}
+
+function toggleDonVol(key,roleName,day){
+  var cur=tasks[key];
+  if(cur){
+    fbUpdate('tasks/'+key, false);
+    logActivity('vol','Released donation role: '+roleName+' on '+day+' Oct');
+    showToast('Slot released');
+  } else {
+    fbUpdate('tasks/'+key, userName+'|claimed');
+    logActivity('vol','Claimed donation role: '+roleName+' on '+day+' Oct');
+    showToast('Role claimed - '+userName);
+  }
+}
+
+function logDonation(){
+  var amount=parseFloat(document.getElementById('don-amount').value);
+  if(!amount||amount<=0){showToast('Please enter an amount');return;}
+  var day=document.getElementById('don-date').value;
+  var session=document.getElementById('don-sess').value;
+  var type=document.getElementById('don-type').value;
+  var by=document.getElementById('don-by').value.trim()||userName||'Unknown';
+  db.ref('gaia/donlog').push({day:parseInt(day),session:session,amount:amount,type:type,by:by,at:new Date().toLocaleDateString('en-GB')});
+  logActivity('don','Logged &#163;'+amount.toFixed(2)+' donation ('+type+') - '+day+' Oct '+session+' session');
+  document.getElementById('don-amount').value='';
+  showToast('&#163;'+amount.toFixed(2)+' donation logged');
+}
+
+function addMerchRow(){
+  var name=prompt('Item name:');
+  if(!name) return;
+  merch.push({name:name,cat:'General',cost:0,price:0,qty:0,status:'Plan',id:'u'+Date.now()});
+  fbSet('merch',merch);
+  logActivity('merch','Added new merchandise item: "'+name+'"');
+  showToast('Item added');
+}
+
+function clearLog(){
+  var pwd=prompt('Enter password to clear the activity log:');
+  if(pwd===null) return;
+  if(pwd!==LOG_PWD){showToast('Incorrect password',true);return;}
+  if(!confirm('Clear the entire activity log? This cannot be undone.')) return;
+  fbSet('actlog',[]);
+  showToast('Activity log cleared');
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+document.getElementById('tabs').addEventListener('click',function(e){
+  var btn=e.target.closest('.tab'); if(!btn) return;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+  btn.classList.add('on');
+  document.getElementById('p-'+btn.getAttribute('data-p')).classList.add('on');
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+var stored=getStoredName();
+if(stored){
+  userName=stored;
+  document.getElementById('user-pill').textContent=stored;
+  document.getElementById('don-by').value=stored;
+  document.getElementById('nm-bg').style.display='none';
+  initFirebase();
+} else {
+  document.getElementById('nm-bg').style.display='flex';
+  setTimeout(function(){document.getElementById('nm-input').focus();},100);
+}
+</script>
+</body>
+</html>
